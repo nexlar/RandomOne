@@ -1,0 +1,22 @@
+identity:
+  store_path: "~/.mycelium/identity"
+  node_name: "example-node"
+
+network:
+  listen_addrs:
+    - "0.0.0.0:4949"
+  discovery:
+    mdns: true
+  bootstrap_peers: []
+  cluster_key: "change-me"
+
+storage:
+  data_dir: "~/.mycelium"
+  ledger_snapshot_interval_s: 10
+  retention_days: 30
+
+scheduler:
+  max_claims: 2
+  task_poll_interval_ms: 500
+  prefer_local_artifacts: true
+

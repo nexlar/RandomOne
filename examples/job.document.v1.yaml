@@ -1,0 +1,31 @@
+protocol_version: "1.0.0"
+kind: "document_job"
+
+job:
+  id: "job-example-001"
+  title: "Create a project brief"
+  problem_statement: |
+    Create a concise project brief for a distributed AI agent network called Mycelium Swarm.
+  constraints:
+    - "Use clear headings and bullet points."
+    - "Include risks and mitigations."
+    - "No marketing fluff."
+  acceptance_criteria:
+    - "Brief includes: goals, non-goals, architecture summary, risks, milestones."
+    - "Output is 1-2 pages in Markdown."
+  outputs:
+    - path: "artifacts/output.md"
+      mime: "text/markdown"
+
+plan_preferences:
+  max_iterations: 4
+  review_required: true
+  quality_gate:
+    min_critic_score: 0.8
+
+capability_requirements:
+  model_provider:
+    any_of: ["ollama", "llama_cpp", "openai_compatible"]
+  tools:
+    optional: ["pdf_render"]
+
