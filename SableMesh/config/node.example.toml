@@ -1,0 +1,41 @@
+ [node]
+ name = "laptop-01"
+ # identity_key_path = "./data/identity.key"
+
+ [network]
+ listen = [
+   "/ip4/0.0.0.0/udp/0/quic-v1",
+   "/ip4/0.0.0.0/tcp/0"
+ ]
+ bootstrap_peers = [
+   # "/ip4/192.168.1.10/udp/4001/quic-v1/p2p/12D3KooW..."
+ ]
+ enable_mdns = true
+
+ [storage]
+ data_dir = "./data"
+ artifact_cache_gb = 50
+
+ [runtimes.ollama]
+ enabled = true
+ endpoint = "http://127.0.0.1:11434"
+
+ [runtimes.llamacpp]
+ enabled = false
+ # binary_path = "/usr/local/bin/llama-cli"
+ # models_dir = "./models"
+
+ [runtimes.docker]
+ enabled = false
+
+ [runtimes.remote_apis]
+ enabled = false
+
+ [policy]
+ tools_allowed = ["none"]
+ allow_remote_model_apis = false
+ secrets_scopes = []
+
+ [logging]
+ level = "info"
+

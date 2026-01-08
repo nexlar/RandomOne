@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sablemesh.local/spec/capabilities.schema.json",
+  "title": "SableMesh Node Capabilities",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["node_id", "caps_version", "compute", "runtimes", "permissions"],
+  "properties": {
+    "node_id": { "type": "string" },
+    "caps_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "compute": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu_cores": { "type": "integer", "minimum": 1 },
+        "ram_gb": { "type": "number", "minimum": 0.5 },
+        "disk_gb_free": { "type": "number", "minimum": 0 },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "vram_gb": { "type": "number", "minimum": 0 },
+              "backend": { "type": "string", "enum": ["cuda", "rocm", "metal", "directml", "cpu"] }
+            }
+          }
+        }
+      }
+    },
+    "runtimes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ollama": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "endpoint": { "type": "string" }
+          }
+        },
+        "llamacpp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "binary_path": { "type": "string" }
+          }
+        },
+        "docker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "description": "Optional list of locally available models.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "provider": { "type": "string", "enum": ["ollama", "llamacpp", "remote_api"] },
+          "context_window": { "type": "integer", "minimum": 256 },
+          "quantization": { "type": "string" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tools_allowed", "secrets_scopes"],
+      "properties": {
+        "tools_allowed": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["none", "shell", "git", "docker", "browser", "fs_write"] }
+        },
+        "secrets_scopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "capabilityRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["runtime", "model", "tool", "gpu", "secrets_scope", "label"]
+        },
+        "name": { "type": "string" },
+        "min_vram_gb": { "type": "number", "minimum": 0 },
+        "tool": { "type": "string", "enum": ["shell", "git", "docker", "browser", "fs_write"] },
+        "scope": { "type": "string" },
+        "label": { "type": "string" }
+      }
+    }
+  }
+}
+

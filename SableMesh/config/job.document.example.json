@@ -1,0 +1,39 @@
+{
+  "job_version": "0.1.0",
+  "title": "Create a high-quality technical design document",
+  "problem_statement": "Produce a complete design document for a distributed agent network, including requirements, architecture, protocol, config, and testing plan.",
+  "constraints": [
+    "No implementation code in this phase.",
+    "Cross-platform support (Windows/macOS/Linux).",
+    "Truly distributed processing; no required central server."
+  ],
+  "acceptance_criteria": [
+    "Documents cover requirements, architecture, protocol, security, config, and test strategy.",
+    "All sections include clear acceptance criteria and future roadmap.",
+    "Plan/status are designed to be replicated across nodes."
+  ],
+  "budgets": {
+    "max_iterations": 6,
+    "max_wall_clock_minutes": 180,
+    "max_node_hours": 12
+  },
+  "policies": {
+    "allow_remote_model_apis": false,
+    "allow_shell_tools": false,
+    "allow_network_access": true,
+    "secrets_scopes_required": []
+  },
+  "phases": [
+    {
+      "name": "documents",
+      "outputs": [
+        { "type": "document", "format": "markdown" }
+      ],
+      "required_roles": ["Planner", "Writer", "Critic", "Reviewer"],
+      "required_capabilities": [
+        { "kind": "runtime", "name": "ollama" }
+      ]
+    }
+  ]
+}
+

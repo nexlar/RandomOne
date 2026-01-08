@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sablemesh.local/spec/node-config.schema.json",
+  "title": "SableMesh Node Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["node", "network", "storage", "runtimes", "policy"],
+  "properties": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "identity_key_path": { "type": "string" }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["listen"],
+      "properties": {
+        "listen": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "bootstrap_peers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "enable_mdns": { "type": "boolean", "default": true }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_dir"],
+      "properties": {
+        "data_dir": { "type": "string" },
+        "artifact_cache_gb": { "type": "number", "minimum": 0, "default": 50 }
+      }
+    },
+    "runtimes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ollama": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "endpoint": { "type": "string", "default": "http://127.0.0.1:11434" }
+          }
+        },
+        "llamacpp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "binary_path": { "type": "string" },
+            "models_dir": { "type": "string" }
+          }
+        },
+        "docker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false }
+          }
+        },
+        "remote_apis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tools_allowed", "allow_remote_model_apis", "secrets_scopes"],
+      "properties": {
+        "tools_allowed": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["none", "shell", "git", "docker", "browser", "fs_write"] },
+          "default": ["none"]
+        },
+        "allow_remote_model_apis": { "type": "boolean", "default": false },
+        "secrets_scopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "string", "enum": ["error", "warn", "info", "debug", "trace"], "default": "info" }
+      }
+    }
+  }
+}
+
