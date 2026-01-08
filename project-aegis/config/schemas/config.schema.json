@@ -1,0 +1,463 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegis-project.org/schemas/config.schema.json",
+  "title": "AEGIS Configuration Schema",
+  "description": "JSON Schema for validating AEGIS node configuration files",
+  "type": "object",
+  "properties": {
+    "node": {
+      "type": "object",
+      "description": "Node-specific configuration",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique name for this node",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]*$"
+        },
+        "data_dir": {
+          "type": "string",
+          "description": "Data directory for node storage",
+          "default": "~/.aegis"
+        },
+        "log_level": {
+          "type": "string",
+          "enum": ["trace", "debug", "info", "warn", "error", "off"],
+          "default": "info"
+        },
+        "log_format": {
+          "type": "string",
+          "enum": ["text", "json"],
+          "default": "text"
+        },
+        "log_file": {
+          "type": "string",
+          "description": "Log file path (empty for stdout)"
+        },
+        "max_concurrent_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 4
+        },
+        "max_memory_percent": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100,
+          "default": 80
+        },
+        "max_cpu_percent": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100,
+          "default": 90
+        },
+        "auto_accept_jobs": {
+          "type": "boolean",
+          "default": true
+        },
+        "job_timeout_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "default": 3600
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "description": "Network configuration",
+      "properties": {
+        "listen_address": {
+          "type": "string",
+          "description": "Multiaddr for P2P listening",
+          "pattern": "^/ip[46]/.*$",
+          "default": "/ip4/0.0.0.0/tcp/9090"
+        },
+        "bootstrap_peers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/ip[46]/.*$"
+          },
+          "description": "List of bootstrap peer multiaddrs"
+        },
+        "enable_mdns": {
+          "type": "boolean",
+          "default": true
+        },
+        "enable_nat_traversal": {
+          "type": "boolean",
+          "default": true
+        },
+        "enable_relay": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_inbound_connections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        },
+        "max_outbound_connections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 50
+        },
+        "max_peers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 50
+        },
+        "sync_interval_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5
+        },
+        "publicly_discoverable": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "description": "Agent configuration",
+      "properties": {
+        "default": {
+          "type": "object",
+          "properties": {
+            "max_iterations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "default": 300
+            },
+            "retry_attempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "default": 3
+            },
+            "retry_delay_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 5
+            }
+          }
+        },
+        "enabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["analyst", "planner", "executor", "reviewer", "synthesizer", "coordinator"]
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "description": "Model configuration",
+      "properties": {
+        "default_model": {
+          "type": "string",
+          "default": "auto"
+        },
+        "local": {
+          "type": "object",
+          "properties": {
+            "ollama": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "endpoint": {
+                  "type": "string",
+                  "format": "uri",
+                  "default": "http://localhost:11434"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "llamacpp": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "model_path": {
+                  "type": "string"
+                },
+                "context_size": {
+                  "type": "integer",
+                  "minimum": 512,
+                  "default": 4096
+                },
+                "gpu_layers": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0
+                }
+              }
+            }
+          }
+        },
+        "cloud": {
+          "type": "object",
+          "properties": {
+            "openai": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "default_model": {
+                  "type": "string",
+                  "default": "gpt-4o"
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 4096
+                }
+              }
+            },
+            "anthropic": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "default_model": {
+                  "type": "string",
+                  "default": "claude-3-5-sonnet-20241022"
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 4096
+                }
+              }
+            }
+          }
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "prefer_local": {
+              "type": "boolean",
+              "default": true
+            },
+            "allow_cloud_fallback": {
+              "type": "boolean",
+              "default": true
+            },
+            "optimize_cost": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "description": "Security configuration",
+      "properties": {
+        "authentication": {
+          "type": "object",
+          "properties": {
+            "api_auth_required": {
+              "type": "boolean",
+              "default": true
+            },
+            "jwt_expiry_seconds": {
+              "type": "integer",
+              "minimum": 300,
+              "default": 3600
+            }
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "default_policy": {
+              "type": "string",
+              "enum": ["allow", "deny"],
+              "default": "deny"
+            }
+          }
+        },
+        "encryption": {
+          "type": "object",
+          "properties": {
+            "at_rest": {
+              "type": "boolean",
+              "default": true
+            },
+            "require_tls": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "peer_verification": {
+              "type": "boolean",
+              "default": true
+            },
+            "enforce_blocklist": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "description": "API server configuration",
+      "properties": {
+        "rest": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "address": {
+              "type": "string",
+              "default": "127.0.0.1"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8080
+            },
+            "cors_origins": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "websocket": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "address": {
+              "type": "string",
+              "default": "127.0.0.1"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8081
+            }
+          }
+        },
+        "grpc": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "address": {
+              "type": "string",
+              "default": "127.0.0.1"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 50051
+            }
+          }
+        },
+        "rate_limiting": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "requests_per_second": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 100
+            },
+            "burst_size": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 200
+            }
+          }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "description": "Web UI configuration",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "auto"],
+          "default": "auto"
+        },
+        "language": {
+          "type": "string",
+          "default": "en"
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "description": "Telemetry configuration",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "crash_reports": {
+          "type": "boolean",
+          "default": false
+        },
+        "usage_stats": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

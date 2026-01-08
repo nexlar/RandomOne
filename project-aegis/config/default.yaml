@@ -1,0 +1,233 @@
+# =============================================================================
+# Project AEGIS - Default Configuration
+# =============================================================================
+# 
+# This is the default configuration file for an AEGIS node.
+# Copy this file to ~/.aegis/config.yaml and customize as needed.
+#
+# Configuration hierarchy (highest to lowest priority):
+#   1. Command line arguments
+#   2. Environment variables (AEGIS_*)
+#   3. User config file (~/.aegis/config.yaml)
+#   4. This default config file
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Node Configuration
+# -----------------------------------------------------------------------------
+node:
+  # Unique name for this node (defaults to hostname if not set)
+  name: ""
+  
+  # Node data directory for storage
+  data_dir: "~/.aegis"
+  
+  # Logging configuration
+  log_level: "info"  # trace, debug, info, warn, error, off
+  log_format: "text"  # text, json
+  log_file: ""  # Empty = stdout only
+  
+  # Resource limits
+  max_concurrent_jobs: 4
+  max_memory_percent: 80
+  max_cpu_percent: 90
+  
+  # Job settings
+  auto_accept_jobs: true
+  job_timeout_seconds: 3600
+
+# -----------------------------------------------------------------------------
+# Network Configuration
+# -----------------------------------------------------------------------------
+network:
+  # Listening address for P2P connections
+  listen_address: "/ip4/0.0.0.0/tcp/9090"
+  
+  # Bootstrap peers for joining the network
+  # Format: /ip4/IP/tcp/PORT/p2p/PEER_ID
+  bootstrap_peers: []
+  
+  # Local network discovery
+  enable_mdns: true
+  
+  # NAT traversal settings
+  enable_nat_traversal: true
+  enable_relay: true
+  
+  # Connection limits
+  max_inbound_connections: 100
+  max_outbound_connections: 50
+  max_peers: 50
+  
+  # State synchronization
+  sync_interval_seconds: 5
+  
+  # Public discoverability
+  publicly_discoverable: true
+
+# -----------------------------------------------------------------------------
+# Agent Configuration
+# -----------------------------------------------------------------------------
+agents:
+  # Default agent settings
+  default:
+    max_iterations: 10
+    timeout_seconds: 300
+    retry_attempts: 3
+    retry_delay_seconds: 5
+  
+  # Agent types enabled on this node
+  enabled:
+    - analyst
+    - planner
+    - executor
+    - reviewer
+    - synthesizer
+  
+  # Agent-specific configuration
+  analyst:
+    model_preference: "auto"
+    context_window: 8000
+  
+  planner:
+    model_preference: "auto"
+    max_subtasks: 20
+  
+  executor:
+    model_preference: "auto"
+    sandbox_enabled: true
+  
+  reviewer:
+    model_preference: "auto"
+    review_depth: "thorough"  # quick, thorough, exhaustive
+
+# -----------------------------------------------------------------------------
+# Model Configuration
+# -----------------------------------------------------------------------------
+models:
+  # Default model for tasks without specific requirements
+  default_model: "auto"  # auto = let system choose
+  
+  # Local model providers
+  local:
+    ollama:
+      enabled: true
+      endpoint: "http://localhost:11434"
+      models: []  # Empty = auto-discover
+    
+    llamacpp:
+      enabled: false
+      model_path: ""
+      context_size: 4096
+      gpu_layers: 0
+    
+    localai:
+      enabled: false
+      endpoint: "http://localhost:8080"
+  
+  # Cloud model providers (API keys via environment variables)
+  cloud:
+    openai:
+      enabled: false
+      # API key: OPENAI_API_KEY environment variable
+      default_model: "gpt-4o"
+      max_tokens: 4096
+    
+    anthropic:
+      enabled: false
+      # API key: ANTHROPIC_API_KEY environment variable
+      default_model: "claude-3-5-sonnet-20241022"
+      max_tokens: 4096
+    
+    google:
+      enabled: false
+      # API key: GOOGLE_API_KEY environment variable
+      default_model: "gemini-pro"
+  
+  # Model selection preferences
+  preferences:
+    # Prefer local models when available
+    prefer_local: true
+    # Fallback to cloud if local unavailable
+    allow_cloud_fallback: true
+    # Cost optimization
+    optimize_cost: false
+
+# -----------------------------------------------------------------------------
+# Security Configuration
+# -----------------------------------------------------------------------------
+security:
+  # Authentication
+  authentication:
+    # Enable API authentication
+    api_auth_required: true
+    # JWT token expiry
+    jwt_expiry_seconds: 3600
+  
+  # Authorization
+  authorization:
+    # Default policy
+    default_policy: "deny"
+  
+  # Encryption
+  encryption:
+    # Encrypt data at rest
+    at_rest: true
+    # Require encrypted connections
+    require_tls: true
+  
+  # Network security
+  network:
+    # Verify peer identities
+    peer_verification: true
+    # Block untrusted peers
+    enforce_blocklist: true
+
+# -----------------------------------------------------------------------------
+# API Configuration
+# -----------------------------------------------------------------------------
+api:
+  # REST API server
+  rest:
+    enabled: true
+    address: "127.0.0.1"
+    port: 8080
+    cors_origins: ["http://localhost:3000"]
+  
+  # WebSocket server
+  websocket:
+    enabled: true
+    address: "127.0.0.1"
+    port: 8081
+  
+  # gRPC server
+  grpc:
+    enabled: false
+    address: "127.0.0.1"
+    port: 50051
+  
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    requests_per_second: 100
+    burst_size: 200
+
+# -----------------------------------------------------------------------------
+# Web UI Configuration
+# -----------------------------------------------------------------------------
+ui:
+  enabled: true
+  theme: "auto"  # light, dark, auto
+  language: "en"
+
+# -----------------------------------------------------------------------------
+# Telemetry Configuration
+# -----------------------------------------------------------------------------
+telemetry:
+  # Disable all telemetry by default
+  enabled: false
+  # Anonymous crash reporting
+  crash_reports: false
+  # Usage statistics
+  usage_stats: false
